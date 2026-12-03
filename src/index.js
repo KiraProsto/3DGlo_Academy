@@ -1,5 +1,3 @@
-import one from './one';
-import two from './two';
+import timer from './timer';
 
-one();
-two();
+timer('04 december 2026');
