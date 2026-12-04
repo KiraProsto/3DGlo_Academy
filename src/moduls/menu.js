@@ -1,19 +1,25 @@
-function menu() {
-  const menuBtn = document.querySelector('.menu');
+function toggleMenu() {
   const menuPanel = document.querySelector('menu');
 
-  menuBtn.addEventListener('click', () => {
-    menuPanel.classList.toggle('active-menu');
-  });
-
   document.addEventListener('click', (event) => {
-    if (event.target.closest('menu .close-btn')) {
+    const clickedElement = event.target;
+
+    if (clickedElement.closest('.menu')) {
+      menuPanel.classList.toggle('active-menu');
+      return;
+    }
+
+    if (clickedElement.closest('menu .close-btn')) {
       event.preventDefault();
       menuPanel.classList.remove('active-menu');
       return;
     }
 
-    const link = event.target.closest(
+    if (!clickedElement.closest('menu')) {
+      menuPanel.classList.remove('active-menu');
+    }
+
+    const link = clickedElement.closest(
       'menu ul a[href^="#"], main a[href="#service-block"]',
     );
 
@@ -30,4 +36,4 @@ function menu() {
   });
 }
 
-export default menu;
+export default toggleMenu;
