@@ -22,4 +22,4 @@ const sliderCarousel = () => {
   });
 };
 
-export default sliderCarousel();
+export default sliderCarousel;
