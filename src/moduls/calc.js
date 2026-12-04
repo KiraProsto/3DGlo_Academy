@@ -6,6 +6,43 @@ const calc = (price = 100) => {
   const calcDay = document.querySelector('.calc-day');
   const total = document.getElementById('total');
 
+  const duration = 500;
+  let frameId = null;
+  let lastTarget = 0;
+
+  const animateTotal = (value) => {
+    const target = Number.isFinite(value) ? Number(value.toFixed(2)) : 0;
+
+    if (target === lastTarget) return;
+    lastTarget = target;
+
+    if (frameId !== null) {
+      cancelAnimationFrame(frameId);
+      frameId = null;
+    }
+
+    total.textContent = 0;
+    if (target === 0) return;
+
+    let startTime;
+
+    const update = (time) => {
+      startTime ??= time;
+      const progress = Math.min((time - startTime) / duration, 1);
+
+      if (progress === 1) {
+        total.textContent = target;
+        frameId = null;
+        return;
+      }
+
+      total.textContent = Math.trunc(target * progress);
+      frameId = requestAnimationFrame(update);
+    };
+
+    frameId = requestAnimationFrame(update);
+  };
+
   const countCalc = () => {
     const calcTypeValue = +calcType.options[calcType.selectedIndex].value;
     const calcSquareValue = calcSquare.value;
@@ -31,20 +68,22 @@ const calc = (price = 100) => {
       totalValue = 0;
     }
 
-    total.textContent = totalValue;
+    animateTotal(totalValue);
   };
 
-  // можно выбрать и change
-  calcBlock.addEventListener('input', (e) => {
+  const handleChange = (event) => {
     if (
-      e.target === calcType ||
-      e.target === calcSquare ||
-      e.target === calcCount ||
-      e.target === calcDay
+      event.target === calcType ||
+      event.target === calcSquare ||
+      event.target === calcCount ||
+      event.target === calcDay
     ) {
       countCalc();
     }
-  });
+  };
+
+  calcBlock.addEventListener('input', handleChange);
+  calcBlock.addEventListener('focusout', handleChange);
 };
 
 export default calc;
