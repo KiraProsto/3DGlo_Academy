@@ -1,7 +1,20 @@
 const slider = () => {
   const sliderBlock = document.querySelector('.portfolio-content');
-  const slides = document.querySelectorAll('.portfolio-item');
-  const dots = document.querySelectorAll('.dot');
+  const slides = Array.from(sliderBlock.querySelectorAll('.portfolio-item'));
+  const dotsContainer = sliderBlock.querySelector('.portfolio-dots');
+
+  const dots = slides.map((_, index) => {
+    const dot = document.createElement('li');
+    dot.classList.add('dot');
+
+    if (index === 0) {
+      dot.classList.add('dot-active');
+    }
+
+    return dot;
+  });
+
+  dotsContainer.replaceChildren(...dots);
 
   const timeInterval = 2000;
 
