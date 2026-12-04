@@ -1,31 +1,32 @@
 function menu() {
   const menuBtn = document.querySelector('.menu');
-  const menu = document.querySelector('menu');
-  const closeBtn = menu.querySelector('.close-btn');
-  const scrollLinks = document.querySelectorAll(
-    'menu ul a[href^="#"], main a[href="#service-block"]',
-  );
+  const menuPanel = document.querySelector('menu');
 
   menuBtn.addEventListener('click', () => {
-    menu.classList.toggle('active-menu');
+    menuPanel.classList.toggle('active-menu');
   });
 
-  closeBtn.addEventListener('click', (event) => {
-    event.preventDefault();
-    menu.classList.remove('active-menu');
-  });
-
-  scrollLinks.forEach((link) => {
-    link.addEventListener('click', (event) => {
-      const targetId = link.hash.slice(1);
-      const target = document.getElementById(targetId);
-
-      if (!target) return;
-
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('menu .close-btn')) {
       event.preventDefault();
-      menu.classList.remove('active-menu');
+      menuPanel.classList.remove('active-menu');
+      return;
+    }
+
+    const link = event.target.closest(
+      'menu ul a[href^="#"], main a[href="#service-block"]',
+    );
+
+    if (!link) return;
+
+    menuPanel.classList.remove('active-menu');
+
+    const target = document.getElementById(link.hash.slice(1));
+
+    if (target) {
+      event.preventDefault();
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    }
   });
 }
 
