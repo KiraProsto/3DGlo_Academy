@@ -12,4 +12,12 @@ modal();
 validateInputs();
 tabs();
 sliderCarousel();
-slider();
+
+slider({
+  sliderClass: 'portfolio-content',
+  slideClass: 'portfolio-item',
+  dotsContainerClass: 'portfolio-dots',
+  prevClass: 'prev',
+  nextClass: 'next',
+  slideActiveClass: 'portfolio-item-active',
+});

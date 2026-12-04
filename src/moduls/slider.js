@@ -1,110 +1,92 @@
-const slider = () => {
-  const sliderBlock = document.querySelector('.portfolio-content');
-  const slides = Array.from(sliderBlock.querySelectorAll('.portfolio-item'));
-  const dotsContainer = sliderBlock.querySelector('.portfolio-dots');
+const slider = ({
+  sliderClass,
+  slideClass,
+  dotsContainerClass,
+  prevClass,
+  nextClass,
+  dotClass = 'dot',
+  slideActiveClass = 'slide-active',
+  dotActiveClass = 'dot-active',
+} = {}) => {
+  if (!sliderClass || !slideClass) return;
+
+  const sliderBlock = document.getElementsByClassName(sliderClass)[0];
+  if (!sliderBlock) return;
+
+  const slides = Array.from(sliderBlock.getElementsByClassName(slideClass));
+  if (!slides.length) return;
+
+  const dotsContainer =
+    sliderBlock.getElementsByClassName(dotsContainerClass)[0];
+  if (!dotsContainer) return;
 
   const dots = slides.map((_, index) => {
     const dot = document.createElement('li');
-    dot.classList.add('dot');
+    dot.classList.add(dotClass);
 
     if (index === 0) {
-      dot.classList.add('dot-active');
+      dot.classList.add(dotActiveClass);
     }
 
     return dot;
   });
 
   dotsContainer.replaceChildren(...dots);
-
-  const timeInterval = 2000;
+  slides[0].classList.add(slideActiveClass);
 
   let currentSlide = 0;
   let interval;
 
-  const prevSlide = (elems, index, strClass) => {
-    elems[index].classList.remove(strClass);
+  const showSlide = (index) => {
+    slides[currentSlide].classList.remove(slideActiveClass);
+    dots[currentSlide].classList.remove(dotActiveClass);
+
+    currentSlide = (index + slides.length) % slides.length;
+
+    slides[currentSlide].classList.add(slideActiveClass);
+    dots[currentSlide].classList.add(dotActiveClass);
   };
 
-  const nextSlide = (elems, index, strClass) => {
-    elems[index].classList.add(strClass);
-  };
-
-  const autoSlide = () => {
-    prevSlide(slides, currentSlide, 'portfolio-item-active');
-    prevSlide(dots, currentSlide, 'dot-active');
-    currentSlide++;
-
-    if (currentSlide >= slides.length) {
-      currentSlide = 0;
-    }
-
-    nextSlide(slides, currentSlide, 'portfolio-item-active');
-    nextSlide(dots, currentSlide, 'dot-active');
-  };
-
-  const startSlide = (timer = 1500) => {
-    interval = setInterval(autoSlide, timer);
-  };
-
-  const stopSlide = () => {
+  const startSlide = () => {
     clearInterval(interval);
+    interval = setInterval(() => showSlide(currentSlide + 1), 2000);
   };
 
-  sliderBlock.addEventListener('click', (e) => {
-    e.preventDefault();
+  const controls = `.${dotClass}, .${prevClass}, .${nextClass}`;
 
-    if (!e.target.matches('.dot, .portfolio-btn')) {
-      return;
+  sliderBlock.addEventListener('click', (event) => {
+    const control = event.target.closest(controls);
+    if (!control || !sliderBlock.contains(control)) return;
+
+    event.preventDefault();
+
+    if (control.classList.contains(nextClass)) {
+      showSlide(currentSlide + 1);
+    } else if (control.classList.contains(prevClass)) {
+      showSlide(currentSlide - 1);
+    } else {
+      const index = dots.indexOf(control);
+      if (index !== -1) showSlide(index);
     }
-
-    prevSlide(slides, currentSlide, 'portfolio-item-active');
-    prevSlide(dots, currentSlide, 'dot-active');
-
-    if (e.target.matches('#arrow-right')) {
-      currentSlide++;
-    } else if (e.target.matches('#arrow-left')) {
-      currentSlide--;
-    } else if (e.target.classList.contains('dot')) {
-      dots.forEach((dot, index) => {
-        if (e.target === dot) {
-          currentSlide = index;
-        }
-      });
-    }
-
-    if (currentSlide >= slides.length) {
-      currentSlide = 0;
-    }
-
-    if (currentSlide < 0) {
-      currentSlide = slides.length - 1;
-    }
-
-    nextSlide(slides, currentSlide, 'portfolio-item-active');
-    nextSlide(dots, currentSlide, 'dot-active');
   });
 
   sliderBlock.addEventListener(
     'mouseenter',
-    (e) => {
-      if (e.target.matches('.dot, .portfolio-btn')) {
-        stopSlide();
-      }
+    (event) => {
+      if (event.target.matches(controls)) clearInterval(interval);
     },
     true,
   );
 
   sliderBlock.addEventListener(
     'mouseleave',
-    (e) => {
-      if (e.target.matches('.dot, .portfolio-btn')) {
-        startSlide(timeInterval);
-      }
+    (event) => {
+      if (event.target.matches(controls)) startSlide();
     },
     true,
   );
 
-  startSlide(timeInterval);
+  startSlide();
 };
 
 export default slider;
