@@ -5,6 +5,7 @@ import validateInputs from './moduls/validateInputs';
 import tabs from './moduls/tabs';
 import sliderCarousel from './moduls/sliderCarousel';
 import slider from './moduls/slider';
+import calc from './moduls/calc';
 
 timer('04 december 2026');
 menu();
@@ -21,3 +22,5 @@ slider({
   nextClass: 'next',
   slideActiveClass: 'portfolio-item-active',
 });
+
+calc(100);
