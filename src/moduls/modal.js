@@ -1,8 +1,7 @@
 const modal = () => {
-  const popup = document.querySelector('.popup');
+  const modal = document.querySelector('.popup');
   const buttons = document.querySelectorAll('.popup-btn');
-  const closeBtn = popup.querySelector('.popup-close');
-  const popupContent = popup.querySelector('.popup-content');
+  const popupContent = modal.querySelector('.popup-content');
 
   let frameId = null;
 
@@ -18,7 +17,7 @@ const modal = () => {
 
   const openModal = () => {
     stopAnimation();
-    popup.style.display = 'block';
+    modal.style.display = 'block';
 
     if (window.innerWidth < 768 || window.screen.width < 768) {
       return;
@@ -55,9 +54,13 @@ const modal = () => {
     btn.addEventListener('click', openModal);
   });
 
-  closeBtn.addEventListener('click', () => {
-    stopAnimation();
-    popup.style.display = 'none';
+  modal.addEventListener('click', (e) => {
+    if (
+      !e.target.closest('.popup-content') ||
+      e.target.classList.contains('popup-close')
+    ) {
+      modal.style.display = 'none';
+    }
   });
 };
 

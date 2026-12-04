@@ -1,9 +1,11 @@
-import timer from './timer';
-import menu from './menu';
-import modal from './modal';
-import validateInputs from './validateInputs';
+import timer from './moduls/timer';
+import menu from './moduls/menu';
+import modal from './moduls/modal';
+import validateInputs from './moduls/validateInputs';
+import tabs from './moduls/tabs';
 
 timer('04 december 2026');
 menu();
 modal();
 validateInputs();
+tabs();
