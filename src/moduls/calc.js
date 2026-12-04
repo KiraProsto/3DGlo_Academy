@@ -1,3 +1,5 @@
+import { animate } from '../helpers';
+
 const calc = (price = 100) => {
   const calcBlock = document.querySelector('.calc-block');
   const calcType = document.querySelector('.calc-type');
@@ -6,8 +8,7 @@ const calc = (price = 100) => {
   const calcDay = document.querySelector('.calc-day');
   const total = document.getElementById('total');
 
-  const duration = 500;
-  let frameId = null;
+  let cancelAnimation;
   let lastTarget = 0;
 
   const animateTotal = (value) => {
@@ -16,31 +17,22 @@ const calc = (price = 100) => {
     if (target === lastTarget) return;
     lastTarget = target;
 
-    if (frameId !== null) {
-      cancelAnimationFrame(frameId);
-      frameId = null;
-    }
-
+    cancelAnimation?.();
+    cancelAnimation = undefined;
     total.textContent = 0;
+
     if (target === 0) return;
 
-    let startTime;
-
-    const update = (time) => {
-      startTime ??= time;
-      const progress = Math.min((time - startTime) / duration, 1);
-
-      if (progress === 1) {
-        total.textContent = target;
-        frameId = null;
-        return;
-      }
-
-      total.textContent = Math.trunc(target * progress);
-      frameId = requestAnimationFrame(update);
-    };
-
-    frameId = requestAnimationFrame(update);
+    cancelAnimation = animate({
+      duration: 500,
+      timing(timeFraction) {
+        return timeFraction;
+      },
+      draw(progress) {
+        total.textContent =
+          progress === 1 ? target : Math.trunc(target * progress);
+      },
+    });
   };
 
   const countCalc = () => {
