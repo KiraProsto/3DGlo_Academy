@@ -1,78 +1,64 @@
+import { formInputRules } from './validateInputs';
+
 const sendForm = ({ formId, someElem = [] }) => {
   const form = document.getElementById(formId);
+  if (!form) return;
+
   const statusBlock = document.createElement('div');
-  const loadText = 'Загрузка';
-  const errorText = 'Ошибка';
-  const successText = 'Спасибо! Наш менеджер с вами свяжется';
+  statusBlock.setAttribute('role', 'status');
+  form.append(statusBlock);
 
-  const validate = (list) => {
-    let success = true;
+  let isSending = false;
 
-    return success;
-  };
-
-  const sendData = (data) => {
-    return fetch('https://jsonplaceholder.typicode.com/posts', {
+  const sendData = async (data) => {
+    const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    }).then((res) => res.json());
-  };
-
-  const submitForm = () => {
-    const formElements = form.querySelectorAll('input');
-    const formData = new FormData(form);
-    const formBody = {};
-
-    statusBlock.textContent = loadText;
-    form.append(statusBlock);
-
-    formData.forEach((val, key) => {
-      formBody[key] = val;
     });
 
-    someElem.forEach((elem) => {
-      const element = document.getElementById(elem.id);
-      if (elem.type === 'block') {
-        formBody[elem.id] = element.textContent;
-      } else if (elem.type === 'input') {
-        formBody[elem.id] = element.value;
-      }
-    });
-
-    console.log('submit');
-
-    if (validate(formElements)) {
-      sendData(formBody)
-        .then((data) => {
-          statusBlock.textContent = successText;
-
-          formElements.forEach((input) => {
-            input.value = '';
-          });
-        })
-        .catch((error) => {
-          statusBlock.textContent = errorText;
-        });
-    } else {
-      alert('Данные не валидны');
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
     }
   };
 
-  try {
-    if (!form) {
-      throw new Error('Верните форму на место пожалуйста');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (isSending) return;
+
+    const formBody = Object.fromEntries(new FormData(form));
+
+    const hasInvalidValue = Object.entries(formBody).some(([name, value]) => {
+      const rule = formInputRules[name];
+      return rule && value.replace(rule, '') !== value;
+    });
+
+    if (hasInvalidValue) {
+      statusBlock.textContent = 'Проверьте имя, телефон и сообщение.';
+      return;
     }
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      submitForm();
+    someElem.forEach(({ id, type }) => {
+      const element = document.getElementById(id);
+      if (!element) return;
+
+      if (type === 'block') formBody[id] = element.textContent;
+      if (type === 'input') formBody[id] = element.value;
     });
-  } catch (error) {
-    console.log(error.message);
-  }
+
+    isSending = true;
+    statusBlock.textContent = 'Загрузка…';
+
+    try {
+      await sendData(formBody);
+      form.reset();
+      statusBlock.textContent = 'Спасибо! Наш менеджер с вами свяжется.';
+    } catch {
+      statusBlock.textContent = 'Ошибка отправки. Попробуйте ещё раз.';
+    } finally {
+      isSending = false;
+    }
+  });
 };
 
 export default sendForm;

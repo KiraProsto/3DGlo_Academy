@@ -34,4 +34,7 @@ sendForm({
   ],
 });
 
+sendForm({ formId: 'form2' });
+sendForm({ formId: 'form3' });
+
 calc(100);
