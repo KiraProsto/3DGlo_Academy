@@ -6,6 +6,7 @@ import tabs from './moduls/tabs';
 import sliderCarousel from './moduls/sliderCarousel';
 import slider from './moduls/slider';
 import calc from './moduls/calc';
+import sendForm from './moduls/sendForm';
 
 timer('04 december 2026');
 menu();
@@ -21,6 +22,16 @@ slider({
   prevClass: 'prev',
   nextClass: 'next',
   slideActiveClass: 'portfolio-item-active',
+});
+
+sendForm({
+  formId: 'form1',
+  someElem: [
+    {
+      type: 'block',
+      id: 'total',
+    },
+  ],
 });
 
 calc(100);
