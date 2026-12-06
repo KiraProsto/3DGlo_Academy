@@ -1,0 +1,31 @@
+.sk-double-bounce {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 12px auto 0;
+}
+
+.sk-double-bounce .sk-child {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: #8066a5;
+  opacity: 0.6;
+  animation: sk-double-bounce 2s infinite ease-in-out;
+}
+
+.sk-double-bounce .sk-double-bounce-2 {
+  animation-delay: -1s;
+}
+
+@keyframes sk-double-bounce {
+  0%,
+  100% {
+    transform: scale(0);
+  }
+
+  50% {
+    transform: scale(1);
+  }
+}

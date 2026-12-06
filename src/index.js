@@ -8,6 +8,8 @@ import slider from './moduls/slider';
 import calc from './moduls/calc';
 import sendForm from './moduls/sendForm';
 
+import './form-status.css';
+
 timer('04 december 2026');
 menu();
 modal();

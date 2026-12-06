@@ -8,6 +8,19 @@ const sendForm = ({ formId, someElem = [] }) => {
   statusBlock.setAttribute('role', 'status');
   form.append(statusBlock);
 
+  const preloader = document.createElement('span');
+  preloader.className = 'sk-double-bounce';
+  preloader.setAttribute('role', 'img');
+  preloader.setAttribute('aria-label', 'Отправляем заявку');
+
+  const firstCircle = document.createElement('span');
+  firstCircle.className = 'sk-child';
+
+  const secondCircle = document.createElement('span');
+  secondCircle.className = 'sk-child sk-double-bounce-2';
+
+  preloader.append(firstCircle, secondCircle);
+
   let isSending = false;
 
   const sendData = async (data) => {
@@ -47,7 +60,7 @@ const sendForm = ({ formId, someElem = [] }) => {
     });
 
     isSending = true;
-    statusBlock.textContent = 'Загрузка…';
+    statusBlock.replaceChildren(preloader);
 
     try {
       await sendData(formBody);
